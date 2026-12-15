@@ -321,7 +321,7 @@ public class Odin {
             $"Received {read} bytes instead of 8!");
         buf.OdinFailCheck("RequestFileFlash");
 
-        var totalBytes = 0;
+        var totalBytes = 0L;
         var sequence = FlashPacketSize * FlashSequence;
         var sequences = (int)(length / sequence);
         var lastSequence = (int)(length % sequence);
