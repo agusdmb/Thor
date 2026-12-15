@@ -32,8 +32,9 @@ public class FlashTar : ICommand {
                         entries.Add(entry); // Do not fetch files in dirs
                 var dict = new Dictionary<PitEntry, TarEntry>();
                 foreach (var entry in entries) {
+                    var lookupName = entry.Name.EndsWith(".lz4") ? entry.Name[..^4] : entry.Name;
                     var pitEntry = data.Entries.FirstOrDefault(
-                        x => x.FileName == entry.Name);
+                        x => x.FileName == lookupName);
                     if (pitEntry != null)
                         dict.Add(pitEntry, entry);
                 }
