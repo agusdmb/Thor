@@ -1,3 +1,5 @@
+> This is a fork with fixes for flashing large Samsung firmware: see [FORK.md](FORK.md).
+
 ![badges](https://img.shields.io/github/contributors/Samsung-Loki/Thor.svg)
 ![badges](https://img.shields.io/github/forks/Samsung-Loki/Thor.svg)
 ![badges](https://img.shields.io/github/stars/Samsung-Loki/Thor.svg)
