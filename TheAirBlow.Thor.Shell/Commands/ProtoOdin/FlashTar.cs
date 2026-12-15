@@ -50,7 +50,6 @@ public class FlashTar : ICommand {
                     var entry = dict.First(
                         x => $"[lime]{x.Value.Name} ({x.Key.Partition})[/]" == choice);
                     chosen.Add(entry.Value.Name, entry.Key);
-                    totalBytes += entry.Value.Length;
                     totalPartitions++;
                 }
                 
@@ -64,6 +63,14 @@ public class FlashTar : ICommand {
                 AnsiConsole.MarkupLine($"[lime]{j.Key} from {Path.GetFileName(i.Key)} on partition {j.Value.Partition}[/]");
             if (!AnsiConsole.Confirm($"[yellow]Are you [bold]absolutely[/] sure you want to flash those?[/]", false)) 
                 return new FailInfo("Cancelled by user", 0);
+            foreach (var i in toFlash) {
+                using var tar = new FileStream(i.Key, FileMode.Open, FileAccess.Read);
+                using var reader = new TarReader(tar);
+                while (reader.GetNextEntry() is { } entry)
+                    if (i.Value.ContainsKey(entry.Name))
+                        totalBytes += DecodedLength(entry);
+            }
+            
             AnsiConsole.Progress().AutoRefresh(true).Columns(
                     new TaskDescriptionColumn(), new ProgressBarColumn(),
                     new PercentageColumn(), new TransferSpeedColumn(), 
@@ -107,6 +114,21 @@ public class FlashTar : ICommand {
         }
         
         return new FailInfo();
+    }
+
+    /// <summary>
+    /// Size of the entry once decoded: for .lz4 entries the content size from the
+    /// LZ4 frame header (what is actually sent to the phone), else the entry length.
+    /// </summary>
+    private static long DecodedLength(TarEntry entry) {
+        if (!entry.Name.EndsWith(".lz4") || entry.DataStream == null)
+            return entry.Length;
+        var header = new byte[15];
+        var read = entry.DataStream.ReadAtLeast(header, header.Length, false);
+        if (read < header.Length) return entry.Length;
+        var isLz4Frame = header[0] == 0x04 && header[1] == 0x22 && header[2] == 0x4D && header[3] == 0x18;
+        var hasContentSize = (header[4] & 0x08) != 0;
+        return isLz4Frame && hasContentSize ? BitConverter.ToInt64(header, 6) : entry.Length;
     }
 
     public string GetDescription()
