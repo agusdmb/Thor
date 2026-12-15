@@ -68,7 +68,7 @@ public class Odin {
             case >= 2:
                 FlashTimeout = 120000;     // 2 minutes
                 FlashPacketSize = 1048576; // 1 MiB
-                FlashSequence = 30;        // 30 MiB
+                FlashSequence = 5;         // 5 MiB
                 break;
         }
 
