@@ -1,7 +1,7 @@
 # About this fork
 
 Fork of [Samsung-Loki/Thor](https://github.com/Samsung-Loki/Thor) (TheAirBlow's Thor flash
-utility), which was archived upstream on 2025-06-07. This fork carries fixes found while
+utility), whose last upstream commit is from 2025-06-07 (the repository has since been archived and its issues are locked). This fork carries fixes found while
 flashing a full Android 17 firmware onto a Galaxy S23 Ultra (SM-S918B) from Linux. It is
 maintained on a best-effort basis.
 
